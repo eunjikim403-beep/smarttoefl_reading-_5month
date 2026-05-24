@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스마트토플 김은지 - Reading Practice Test 3</title>
+  <style>
+    :root {
+      --teal: #117c80;
+      --teal-dark: #064f52;
+      --teal-soft: #e8f6f5;
+      --line: #d7e7e6;
+      --text: #17282b;
+      --muted: #647376;
+      --wrong: #b23b3b;
+      --correct: #247a3b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: #f4faf9;
+      color: var(--text);
+      font-family: "Malgun Gothic", "Segoe UI", Arial, sans-serif;
+    }
+
+    header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: var(--teal-dark);
+      color: #fff;
+    }
+
+    .brand { min-width: 230px; font-size: 18px; font-weight: 800; }
+    .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 25px; font-weight: 900; font-style: italic; white-space: nowrap; }
+    .top-actions {
+      min-width: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .timer { font-weight: 800; white-space: nowrap; }
+
+    .top-button {
+      min-width: 78px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .top-button:hover {
+      background: rgba(255, 255, 255, .18);
+    }
+
+    .top-button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 52%) minmax(360px, 48%);
+      height: calc(100vh - 72px);
+    }
+
+    .passage, .question {
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      background: #fff;
+    }
+
+    .passage {
+      border-right: 1px solid var(--line);
+      padding: 28px 34px 60px;
+    }
+
+    .question { padding: 28px 34px 60px; }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    h1, h2 { margin: 0; color: var(--teal-dark); }
+    h1 { font-size: 25px; margin-bottom: 18px; }
+    h2 { font-size: 22px; margin-bottom: 16px; line-height: 1.35; }
+
+    .passage-text {
+      font-size: 18px;
+      line-height: 1.82;
+    }
+
+    .passage-text p { margin: 0 0 20px; }
+
+    .blank {
+      display: inline-block;
+      min-width: auto;
+      border-bottom: 0;
+      text-align: center;
+      color: var(--teal-dark);
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(9, 91, 93, 0.06);
+    }
+
+    .qno { color: var(--teal); font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+
+    .choice {
+      width: 100%;
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfdfd;
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .choice:hover, .choice.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .letter {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-weight: 900;
+    }
+
+    input.answer-input {
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 18px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button.action {
+      min-width: 96px;
+      min-height: 40px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #edf5f4;
+      color: var(--teal-dark);
+      border: 1px solid var(--line);
+    }
+
+    button:disabled { opacity: .45; cursor: default; }
+
+    .result { display: none; }
+    .result.show { display: block; }
+    .quiz.hide { display: none; }
+
+    .module-break {
+      display: none;
+      text-align: center;
+      padding: 36px 10px;
+    }
+
+    .module-break.show { display: block; }
+
+    .module-break h2 {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+
+    .module-break p {
+      margin: 0 auto 24px;
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .summary {
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--teal-soft);
+      border: 1px solid var(--line);
+      color: var(--teal-dark);
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .result-item {
+      padding: 15px 0;
+      border-top: 1px solid var(--line);
+      line-height: 1.55;
+    }
+
+    .ok { color: var(--correct); font-weight: 900; }
+    .bad { color: var(--wrong); font-weight: 900; }
+
+    @media (max-width: 860px) {
+      body { height: auto; overflow: auto; }
+      header { height: auto; min-height: 72px; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 18px; }
+      .title { position: static; transform: none; font-size: 22px; }
+      .timer { min-width: 0; text-align: left; }
+      .layout { height: auto; grid-template-columns: 1fr; }
+      .passage { border-right: 0; border-bottom: 1px solid var(--line); }
+      .passage, .question { height: auto; overflow: visible; padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">스마트토플 김은지</div>
+    <div class="title">TOEFL iBT Reading</div>
+    <div class="top-actions">
+      <button class="top-button" id="topPrev">이전</button>
+      <button class="top-button" id="topNext">다음</button>
+      <div class="timer" id="timer">남은 시간 36:00</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="passage">
+      <div class="meta">
+        <span id="moduleLabel">Module 1</span>
+        <span id="passageLabel">Passage</span>
+      </div>
+      <h1 id="passageTitle"></h1>
+      <div class="passage-text" id="passageText"></div>
+    </section>
+
+    <section class="question">
+      <div class="meta">
+        <span>Questions</span>
+        <span id="progress"></span>
+      </div>
+      <div class="card">
+        <div class="quiz" id="quiz">
+          <div class="qno" id="qno"></div>
+          <h2 id="questionText"></h2>
+          <div id="answerArea"></div>
+          <div class="controls">
+            <button class="action secondary" id="prev">이전 문제</button>
+            <button class="action" id="next">다음 문제</button>
+          </div>
+        </div>
+        <div class="module-break show" id="startScreen">
+          <h2>Reading 시험을 시작합니다</h2>
+          <p>Module 1은 20문제로 구성되어 있으며, 시작 버튼을 누르면 15분 제한 시간이 흐르기 시작합니다.</p>
+          <button class="action" id="startTest">Reading 시작</button>
+        </div>
+        <div class="module-break" id="moduleBreak">
+          <h2>Module 1이 끝났습니다</h2>
+          <p>다음 화면부터 Module 2가 시작됩니다. Module 2는 새 제한 시간으로 진행됩니다.</p>
+          <button class="action" id="startModule2">Module 2 시작</button>
+        </div>
+        <div class="module-break" id="finishScreen">
+          <h2>모든 문제가 끝났습니다</h2>
+          <p>Reading 시험이 종료되었습니다. 아래 버튼을 누르면 전체 정답과 모듈별 결과를 확인할 수 있습니다.</p>
+          <button class="action" id="showAnswers">정답 확인</button>
+        </div>
+        <div class="result" id="result">
+          <h2>Reading 결과</h2>
+          <div class="summary" id="summary"></div>
+          <div id="resultList"></div>
+          <div class="controls">
+            <button class="action secondary" id="review">처음으로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const passages = {
+      m1fill: {
+        module: "Module 1",
+        label: "Module 1 | Questions 1-10",
+        title: "Conservation",
+        html: `<p>Conservation is the effort to protect plants and animals that are endangered because of human activities. Conservationists sa<span class="blank">__</span> endangered spe<span class="blank">____</span> by crea<span class="blank">____</span> areas wh<span class="blank">___</span> they c<span class="blank">__</span> live saf<span class="blank">___</span>. Conservationists al<span class="blank">__</span> educate t<span class="blank">__</span> public ab<span class="blank">___</span> the impor<span class="blank">_____</span> of preserving the natural world. Conservation is based on research about wildlife and ecosystems that aims to understand their needs and the threats they face. By taking care of the environment, conservationists help ensure a healthy planet for future generations.</p>`
+      },
+      m1email: {
+        module: "Module 1",
+        label: "Module 1 | Questions 11-12",
+        title: "Maintenance Notice",
+        html: `<p><strong>Subject:</strong> Maintenance Notice</p><p>Dear Mr. Brown,</p><p>We are pleased that you are considering our facility for your mother's birthday party.</p><p>Our maintenance team is scheduled to paint your apartment's living room on March 11 starting at 9:00 a.m. We ask that you leave the apartment and not return until one hour after the painters have finished at 12:00 p.m.</p><p>Best regards,<br>Anna Davis</p>`
+      },
+      m1notice: {
+        module: "Module 1",
+        label: "Module 1 | Questions 13-15",
+        title: "Library Quiet Zone",
+        html: `<p>Welcome to the Library Quiet Zone! This area is specifically designated for quiet reading and study to ensure a peaceful environment for all patrons. Please adhere to the following guidelines.</p><p>1. <strong>Noise Levels:</strong> Please keep noise to a minimum. This includes refraining from loud conversations and phone calls.</p><p>2. <strong>Electronic Devices:</strong> Ensure that all electronic devices, such as phones and laptops, are set to silent mode. The volume on headphones must be kept low.</p><p>3. <strong>Conversations:</strong> If you need to have a conversation, please conduct it quietly or proceed to another area of the library.</p><p>4. <strong>Music and Media:</strong> Listening to music or watching videos without headphones is not allowed. Please keep the volume of headphones at a level that only you can hear.</p><p>5. <strong>Respect for Others:</strong> Be mindful of those around you who are studying or reading. Your cooperation helps maintain a serene environment for everyone.</p>`
+      },
+      m1jet: {
+        module: "Module 1",
+        label: "Module 1 | Questions 16-20",
+        title: "Jet Stream Dynamics",
+        html: `<p>The jet stream is a fast-moving ribbon of air high in the atmosphere that affects global weather. Flowing west to east at speeds of up to 200 miles per hour, it forms due to the temperature contrast between cold polar air and warm tropical air, which creates pressure differences that generate strong winds.</p><p>In the northern hemisphere, when the jet stream dips southward, it brings cold air and storms to lower latitudes. The jet stream also influences cyclones and anticyclones, affecting precipitation and wind patterns.</p><p>The jet stream's dynamics are influenced by factors like the Earth's rotation and uneven heating of its surface. Seasonal changes play a role; it's stronger in winter due to the greater temperature contrast between the poles and the equator. Understanding the jet stream's behavior helps meteorologists predict weather and plan for climate events.</p><p>Recent research shows that climate change is impacting the jet stream. The warming Arctic reduces the temperature difference between polar and tropical air masses, which may weaken the jet stream. A weaker jet stream can lead to slower-moving weather systems, resulting in prolonged periods of extreme weather, such as heatwaves or heavy rainfall.</p>`
+      },
+      m2fill: {
+        module: "Module 2",
+        label: "Module 2 | Questions 21-30",
+        title: "Economics",
+        html: `<p>Economics is the study of how societies allocate resources and make decisions about production, distribution, and consumption. It exam<span class="blank">____</span> the behavior o<span class="blank">_</span> governments, busin<span class="blank">_____</span> and indiv<span class="blank">______</span> in t<span class="blank">__</span> marketplace. Stud<span class="blank">____</span> economics i<span class="blank">_</span> not ju<span class="blank">__</span> for th<span class="blank">___</span> who asp<span class="blank">___</span> to become economists or bankers. Gaining a basic understanding of economic concepts, like supply and demand, inflation, and employment, benefits everyone. It enables us to make informed decisions and understand the broader economic forces that shape our daily lives.</p>`
+      },
+      m2email: {
+        module: "Module 2",
+        label: "Module 2 | Questions 31-32",
+        title: "Medical Appointment",
+        html: `<p><strong>Subject:</strong> Medical appointment</p><p>Dear Ms. Patel,</p><p>Your appointment at Lakeside Medical Center is scheduled for May 10 at 3:00 P.M. Please arrive 15 minutes early for paperwork. You will be seen by Dr. Liu. Click the link below to confirm.</p><p>To reschedule or cancel, call us at 756-8793.</p><p>Regards,<br>Brittany Jones</p>`
+      },
+      m2ad: {
+        module: "Module 2",
+        label: "Module 2 | Questions 33-35",
+        title: "Riverdale Parks Department",
+        html: `<p>Riverdale Parks Department seeks dedicated volunteers to assist with weekend nature programs for families. The programs will begin on May 1.</p><p>Volunteers must be available Saturdays or Sundays, 9 A.M. to 4 P.M. and complete a four-hour training session before starting.</p><p>Training sessions are scheduled for the week of April 15.</p><p>Previous experience with children preferred but not required.</p><p>Responsibilities include leading nature walks, supervising craft activities, and helping with educational demonstrations.</p><p>Application deadline: March 15. Background check required for all accepted volunteers. Contact Sarah Mitchell at 555-0199 for more information.</p>`
+      },
+      m2tv: {
+        module: "Module 2",
+        label: "Module 2 | Questions 36-40",
+        title: "The Golden Age of Television",
+        html: `<p>The Golden Age of Television is often considered to have occurred during the 1950s and 1960s, when TV became a dominant cultural force. This era was marked by groundbreaking shows that experimented with new formats and storytelling techniques.</p><p>During this time period, TV saw the rise of anthology series, which presented different stories and characters in each episode, in contrast to traditional ongoing narratives. One influential anthology series was <em>The Twilight Zone</em>, which blended science fiction, horror, and drama in thought-provoking ways. Sitcoms reflecting everyday life, like <em>I Love Lucy</em>, became a cultural phenomenon. Despite its simple format, the show tackled complex social issues including gender roles and family dynamics. There was also a new focus on live broadcasts, providing viewers with real-time coverage of events and entertainers.</p><p>However, the Golden Age was not without challenges. TV networks navigated the balance between artistic innovation and commercial pressures. Advertisers sought to influence content to appeal to mass audiences, which sometimes clashed with creative visions. Nonetheless, the period left an indelible mark on the television industry, setting standards for future programming and contributing to the medium's evolution.</p>`
+      }
+    };
+
+    const questions = [
+      ...["ve", "cies", "ting", "ere", "an", "ely", "so", "he", "out", "tance"].map((answer, index) => ({ type: "input", passage: "m1fill", no: index + 1, text: `Blank ${index + 1}: missing letters를 입력하세요.`, answer })),
+      { type: "choice", passage: "m1email", no: 11, text: "What room in the apartment will be painted?", choices: ["The kitchen", "The dining room", "The living room", "The bedroom"], answer: "C" },
+      { type: "choice", passage: "m1email", no: 12, text: "When can Mr. Brown return to the apartment?", choices: ["At 9:00 AM", "At 11:00 AM", "At 12:00 PM", "At 1:00 PM"], answer: "D" },
+      { type: "choice", passage: "m1notice", no: 13, text: "What can be concluded about the library?", choices: ["It has areas that are not specifically designated as quiet zones.", "It has received numerous complaints about noise levels.", "It is located on the campus of a university.", "It holds a large collection of film and music recordings."], answer: "A" },
+      { type: "choice", passage: "m1notice", no: 14, text: "The phrase \"adhere to\" in the opening paragraph is closest in meaning to", choices: ["notice", "read", "follow", "admire"], answer: "C" },
+      { type: "choice", passage: "m1notice", no: 15, text: "What is indicated about headphones?", choices: ["They are not permitted in the library's quiet zone.", "They are only allowed for use with smartphones and laptop computers.", "They may not be shared between two users.", "They should be kept at a low volume."], answer: "D" },
+      { type: "choice", passage: "m1jet", no: 16, text: "What causes the formation of the jet stream?", choices: ["The behavior of cyclones", "The uneven heating of the Earth's surface", "The difference in temperature between air masses", "The temperature changes that occur seasonally"], answer: "C" },
+      { type: "choice", passage: "m1jet", no: 17, text: "How does the jet stream affect weather systems in the northern hemisphere when it dips southward?", choices: ["It brings warmer air to lower latitudes.", "It leads to more stable conditions.", "It brings storms to places further south.", "It brings cyclones to higher latitudes."], answer: "C" },
+      { type: "choice", passage: "m1jet", no: 18, text: "What is one of the main factors influencing the jet stream's behavior?", choices: ["The Earth's rotation", "The presence of cyclones", "The amount of precipitation", "The direction of wind patterns"], answer: "A" },
+      { type: "choice", passage: "m1jet", no: 19, text: "What does the author suggest about the impact of climate change on the jet stream?", choices: ["It will have no significant effect on the jet stream.", "It is reducing the temperature difference between polar and tropical air masses.", "It is causing the jet stream to move faster.", "It is increasing the temperature contrast between the poles and the equator."], answer: "B" },
+      { type: "choice", passage: "m1jet", no: 20, text: "The word \"prolonged\" in the passage is closest in meaning to", choices: ["extended", "seasonal", "rapid", "short-term"], answer: "A" },
+      ...["ines", "f", "esses", "iduals", "he", "ying", "s", "st", "ose", "ire"].map((answer, index) => ({ type: "input", passage: "m2fill", no: index + 21, text: `Module 2 Blank ${index + 1}: missing letters를 입력하세요.`, answer })),
+      { type: "choice", passage: "m2email", no: 31, text: "What time should Ms. Patel arrive for her appointment?", choices: ["10:00 AM", "2:45 PM", "3:00 PM", "3:15 PM"], answer: "B" },
+      { type: "choice", passage: "m2email", no: 32, text: "How can Ms. Patel cancel her appointment?", choices: ["By replying to the e-mail", "By clicking a link", "By calling a phone number", "By sending a text message"], answer: "C" },
+      { type: "choice", passage: "m2ad", no: 33, text: "What is this poster mainly advertising?", choices: ["Career opportunities at the Riverdale Parks Department", "Educational programs for children", "Volunteer opportunities for community members", "Training courses for nature guides"], answer: "C" },
+      { type: "choice", passage: "m2ad", no: 34, text: "What must volunteers do before they can start working?", choices: ["Submit references from previous employers", "Complete training and pass a background check", "Demonstrate experience working with children", "Commit to working both Saturday and Sunday"], answer: "B" },
+      { type: "choice", passage: "m2ad", no: 35, text: "When is the latest someone can apply for this program?", choices: ["March 15th", "April 15th", "May 1st", "May 9th"], answer: "A" },
+      { type: "choice", passage: "m2tv", no: 36, text: "The word \"dominant\" in the passage is closest in meaning to", choices: ["relevant", "favorite", "leading", "entertaining"], answer: "C" },
+      { type: "choice", passage: "m2tv", no: 37, text: "Why does the author mention The Twilight Zone?", choices: ["To illustrate the popularity of science fiction during the Golden Age", "To highlight the innovative nature of anthology series", "To discuss the impact of horror on television", "To compare different types of TV formats"], answer: "B" },
+      { type: "choice", passage: "m2tv", no: 38, text: "What does the author suggest about sitcoms like I Love Lucy?", choices: ["They made TV less popular during the Golden Age", "They focused on people's daily lives.", "They reduced the influence of advertisers", "They were more popular than anthology series"], answer: "B" },
+      { type: "choice", passage: "m2tv", no: 39, text: "What is the relationship between paragraphs 2 and 3?", choices: ["Paragraph 3 expands on the challenges mentioned in paragraph 2.", "Paragraph 3 provides examples of the formats discussed in paragraph 2.", "Paragraph 3 introduces a new issue that was not covered in paragraph 2.", "Paragraph 3 contradicts the success of TV shows mentioned in paragraph 2."], answer: "C" },
+      { type: "choice", passage: "m2tv", no: 40, text: "Why does the author mention advertisers in the passage?", choices: ["To explain a challenge faced by TV networks", "To point out how TV shows were funded at the time", "To illustrate the role of commercials during live broadcasts", "To criticize the quality of programming during the Golden Age"], answer: "A" }
+    ];
+
+    const userAnswers = new Array(questions.length).fill("");
+    let current = 0;
+    let currentModule = 1;
+    const moduleTimeLimit = 15 * 60;
+    let remaining = moduleTimeLimit;
+    let submitted = false;
+    let paused = true;
+    let started = false;
+
+    const passageTitle = document.getElementById("passageTitle");
+    const passageText = document.getElementById("passageText");
+    const passageLabel = document.getElementById("passageLabel");
+    const moduleLabel = document.getElementById("moduleLabel");
+    const progress = document.getElementById("progress");
+    const qno = document.getElementById("qno");
+    const questionText = document.getElementById("questionText");
+    const answerArea = document.getElementById("answerArea");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    const topPrev = document.getElementById("topPrev");
+    const topNext = document.getElementById("topNext");
+    const quiz = document.getElementById("quiz");
+    const startScreen = document.getElementById("startScreen");
+    const startTest = document.getElementById("startTest");
+    const moduleBreak = document.getElementById("moduleBreak");
+    const startModule2 = document.getElementById("startModule2");
+    const finishScreen = document.getElementById("finishScreen");
+    const showAnswers = document.getElementById("showAnswers");
+    const result = document.getElementById("result");
+    const summary = document.getElementById("summary");
+    const resultList = document.getElementById("resultList");
+    const review = document.getElementById("review");
+    const timer = document.getElementById("timer");
+
+    function normalize(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function moduleInfo(index) {
+      const moduleNumber = index < 20 ? 1 : 2;
+      const localNumber = index < 20 ? index + 1 : index - 19;
+      return { moduleNumber, localNumber };
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      const p = passages[q.passage];
+      const info = moduleInfo(current);
+      currentModule = info.moduleNumber;
+      paused = false;
+      started = true;
+      quiz.classList.remove("hide");
+      startScreen.classList.remove("show");
+      moduleBreak.classList.remove("show");
+      finishScreen.classList.remove("show");
+      result.classList.remove("show");
+      passageTitle.textContent = p.title;
+      passageText.innerHTML = p.html;
+      passageLabel.textContent = p.label;
+      moduleLabel.textContent = p.module;
+      progress.textContent = `Module ${info.moduleNumber} | Question ${info.localNumber} of 20`;
+      qno.textContent = `Module ${info.moduleNumber} - Question ${info.localNumber}`;
+      questionText.textContent = q.text;
+      answerArea.innerHTML = "";
+
+      if (q.type === "input") {
+        const input = document.createElement("input");
+        input.className = "answer-input";
+        input.placeholder = "missing letters";
+        input.value = userAnswers[current] || "";
+        input.addEventListener("input", () => userAnswers[current] = input.value);
+        answerArea.appendChild(input);
+      } else {
+        q.choices.forEach((choice, index) => {
+          const letter = String.fromCharCode(65 + index);
+          const button = document.createElement("button");
+          button.className = "choice";
+          if (userAnswers[current] === letter) button.classList.add("selected");
+          button.innerHTML = `<span class="letter">${letter}</span><span>${choice}</span>`;
+          button.addEventListener("click", () => {
+            userAnswers[current] = letter;
+            renderQuestion();
+          });
+          answerArea.appendChild(button);
+        });
+      }
+
+      prev.disabled = current === 0;
+      topPrev.disabled = current === 0;
+      next.textContent = current === questions.length - 1 ? "제출" : current === 19 ? "Module 2 시작" : "다음 문제";
+      topNext.textContent = current === questions.length - 1 ? "제출" : current === 19 ? "Module 2" : "다음";
+    }
+
+    function updateTimerText() {
+      const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const seconds = String(remaining % 60).padStart(2, "0");
+      timer.textContent = `Module ${currentModule} 남은 시간 ${minutes}:${seconds}`;
+    }
+
+    function showStartScreen() {
+      started = false;
+      paused = true;
+      quiz.classList.add("hide");
+      startScreen.classList.add("show");
+      moduleBreak.classList.remove("show");
+      finishScreen.classList.remove("show");
+      result.classList.remove("show");
+      passageTitle.textContent = "Reading Practice Test 3";
+      passageText.innerHTML = "<p>왼쪽에는 지문이, 오른쪽에는 문제가 표시됩니다. 준비가 되면 오른쪽의 <strong>Reading 시작</strong> 버튼을 눌러 시험을 시작하세요.</p>";
+      passageLabel.textContent = "Start";
+      moduleLabel.textContent = "Ready";
+      progress.textContent = "시작 전";
+      topPrev.disabled = true;
+      topNext.textContent = "시작";
+      timer.textContent = "시작 전";
+    }
+
+    function beginTest() {
+      current = 0;
+      currentModule = 1;
+      remaining = moduleTimeLimit;
+      renderQuestion();
+      updateTimerText();
+    }
+
+    function showModuleBreak() {
+      paused = true;
+      quiz.classList.add("hide");
+      startScreen.classList.remove("show");
+      moduleBreak.classList.add("show");
+      finishScreen.classList.remove("show");
+      result.classList.remove("show");
+      passageTitle.textContent = "Module 2 안내";
+      passageText.innerHTML = "<p>Module 1을 완료했습니다. 준비가 되면 오른쪽의 <strong>Module 2 시작</strong> 버튼을 눌러 다음 세트를 시작하세요.</p>";
+      passageLabel.textContent = "Module Transition";
+      moduleLabel.textContent = "Module 1 Complete";
+      progress.textContent = "Module 2 안내";
+      topPrev.disabled = false;
+      topNext.textContent = "Module 2";
+      timer.textContent = "Module 1 완료";
+    }
+
+    function showFinishScreen() {
+      paused = true;
+      quiz.classList.add("hide");
+      startScreen.classList.remove("show");
+      moduleBreak.classList.remove("show");
+      finishScreen.classList.add("show");
+      result.classList.remove("show");
+      passageTitle.textContent = "Reading 종료";
+      passageText.innerHTML = "<p>모든 Reading 문제가 끝났습니다. 오른쪽의 <strong>정답 확인</strong> 버튼을 눌러 결과를 확인하세요.</p>";
+      passageLabel.textContent = "Finished";
+      moduleLabel.textContent = "Module 2 Complete";
+      progress.textContent = "정답 확인";
+      topPrev.disabled = false;
+      topNext.textContent = "정답 확인";
+      timer.textContent = "Reading 완료";
+    }
+
+    function beginModule2() {
+      current = 20;
+      currentModule = 2;
+      remaining = moduleTimeLimit;
+      renderQuestion();
+      updateTimerText();
+    }
+
+    function showResult() {
+      submitted = true;
+      paused = true;
+      quiz.classList.add("hide");
+      startScreen.classList.remove("show");
+      moduleBreak.classList.remove("show");
+      finishScreen.classList.remove("show");
+      result.classList.add("show");
+      let score = 0;
+      let module1Score = 0;
+      let module2Score = 0;
+      resultList.innerHTML = "";
+      questions.forEach((q, index) => {
+        const user = normalize(userAnswers[index]);
+        const answer = normalize(q.answer);
+        const correct = user === answer;
+        if (correct) {
+          score += 1;
+          if (index < 20) module1Score += 1;
+          else module2Score += 1;
+        }
+        const info = moduleInfo(index);
+        const item = document.createElement("div");
+        item.className = "result-item";
+        item.innerHTML = `<strong>Module ${info.moduleNumber} - Question ${info.localNumber}. ${q.text}</strong>
+          <div class="${correct ? "ok" : "bad"}">내 답: ${userAnswers[index] || "미선택"} / 정답: ${q.answer}</div>`;
+        resultList.appendChild(item);
+      });
+      summary.innerHTML = `전체: ${questions.length}문제 중 ${score}문제 정답<br>Module 1: 20문제 중 ${module1Score}문제 정답 / Module 2: 20문제 중 ${module2Score}문제 정답`;
+      progress.textContent = "Result";
+    }
+
+    prev.addEventListener("click", () => {
+      if (current > 0) {
+        current -= 1;
+        renderQuestion();
+      }
+    });
+
+    function goNext() {
+      if (startScreen.classList.contains("show")) {
+        beginTest();
+        return;
+      }
+      if (moduleBreak.classList.contains("show")) {
+        beginModule2();
+        return;
+      }
+      if (finishScreen.classList.contains("show")) {
+        showResult();
+        return;
+      }
+      if (current < questions.length - 1) {
+        if (current === 19) {
+          showModuleBreak();
+          return;
+        }
+        current += 1;
+        renderQuestion();
+      } else {
+        showFinishScreen();
+      }
+    }
+
+    next.addEventListener("click", goNext);
+
+    topPrev.addEventListener("click", () => {
+      if (startScreen.classList.contains("show")) return;
+      if (moduleBreak.classList.contains("show")) {
+        current = 19;
+        renderQuestion();
+        timer.textContent = "Module 1 완료";
+        return;
+      }
+      if (finishScreen.classList.contains("show")) {
+        current = questions.length - 1;
+        renderQuestion();
+        timer.textContent = "Reading 완료";
+        return;
+      }
+      if (current > 0) {
+        current -= 1;
+        renderQuestion();
+      }
+    });
+
+    topNext.addEventListener("click", goNext);
+    startTest.addEventListener("click", beginTest);
+    startModule2.addEventListener("click", beginModule2);
+    showAnswers.addEventListener("click", showResult);
+
+    review.addEventListener("click", () => {
+      current = 0;
+      currentModule = 1;
+      remaining = moduleTimeLimit;
+      submitted = false;
+      paused = true;
+      started = false;
+      result.classList.remove("show");
+      startScreen.classList.remove("show");
+      moduleBreak.classList.remove("show");
+      finishScreen.classList.remove("show");
+      quiz.classList.add("hide");
+      showStartScreen();
+    });
+
+    setInterval(() => {
+      if (!started || submitted || paused || remaining <= 0) return;
+      remaining -= 1;
+      updateTimerText();
+      if (remaining === 0) {
+        if (currentModule === 1) showModuleBreak();
+        else showFinishScreen();
+      }
+    }, 1000);
+
+    showStartScreen();
+  </script>
+</body>
+</html>
